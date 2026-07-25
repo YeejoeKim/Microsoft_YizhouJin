@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI QA Agent - 本地登录演示</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; display: grid; place-items: center; background: #f3f5fb; color: #20304e; font: 16px "Microsoft YaHei", sans-serif; }
+    main { width: min(420px, calc(100% - 32px)); padding: 34px; background: white; border: 1px solid #e0e6f0; border-radius: 16px; box-shadow: 0 16px 42px #1d31551c; }
+    .tag { color: #6556c7; font-weight: 800; font-size: 12px; letter-spacing: .08em; } h1 { font-size: 25px; margin: 10px 0 8px; } p { color: #71809a; font-size: 14px; line-height: 1.6; }
+    label { display: block; font-size: 13px; font-weight: 700; margin-top: 18px; } input { width: 100%; margin-top: 7px; padding: 12px; border: 1px solid #d7dfec; border-radius: 8px; font: inherit; }
+    button { width: 100%; margin-top: 23px; border: 0; border-radius: 8px; padding: 12px; color: white; background: #6556c7; font: 700 15px inherit; cursor: pointer; } button:disabled { opacity: .65; cursor: not-allowed; }
+    #message { min-height: 23px; margin-top: 15px; font-size: 13px; font-weight: 700; } .error { color: #bf4053; } .success { color: #198b58; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="tag">LOCAL TEST TARGET</div>
+    <h1>欢迎登录</h1>
+    <p>此页面用于稳定演示 AI QA Agent 的表单输入、点击、校验与证据采集。</p>
+    <form id="login-form">
+      <label for="username">用户名</label><input id="username" name="username" autocomplete="username" required placeholder="输入用户名" />
+      <label for="password">密码</label><input id="password" name="password" type="password" autocomplete="current-password" required placeholder="输入密码" />
+      <button id="login-button" type="submit">登录</button>
+    </form>
+    <div id="message" role="status" aria-live="polite"></div>
+  </main>
+  <script>
+    const form = document.querySelector('#login-form');
+    const button = document.querySelector('#login-button');
+    const message = document.querySelector('#message');
+    let lastSubmitAt = 0;
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      if (Date.now() - lastSubmitAt < 1000) {
+        message.className = 'error'; message.textContent = '请勿重复提交，正在处理上一次请求。';
+        return;
+      }
+      lastSubmitAt = Date.now();
+      button.disabled = true;
+      message.className = ''; message.textContent = '正在验证账号…';
+      setTimeout(() => {
+        const { username, password } = Object.fromEntries(new FormData(form));
+        if (username === 'demo-user' && password === 'demo-password') { message.className = 'success'; message.textContent = '登录成功，已进入测试环境。'; }
+        else { message.className = 'error'; message.textContent = '用户名或密码错误，请重试。'; }
+        button.disabled = false;
+      }, 250);
+    });
+  </script>
+</body>
+</html>

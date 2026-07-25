@@ -1,0 +1,21 @@
+# Secrets and local configuration
+.env
+**/.env
+*.pem
+*.key
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Node / Vite
+frontend/node_modules/
+frontend/dist/
+
+# Runtime evidence and local editor state
+backend/artifacts/
+.idea/
+.vscode/
+*.log
